@@ -1,0 +1,42 @@
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.6;
+  color: #222;
+  background: #fafafa;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+h1 {
+  color: #1a3c6e;
+  border-bottom: 2px solid #1a3c6e;
+  padding-bottom: 8px;
+}
+
+h2 {
+  color: #1a3c6e;
+  margin-top: 28px;
+}
+
+a {
+  color: #1a5fb4;
+}
+
+nav ul {
+  list-style: none;
+  padding: 0;
+}
+
+nav li {
+  margin: 8px 0;
+}
+
+ol li,
+dt {
+  margin-top: 10px;
+}
+
+dd {
+  margin: 4px 0 0 0;
+}
