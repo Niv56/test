@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Invoice</title>
+<style>
+  body {
+    font-family: Arial, Helvetica, sans-serif;
+    color: #222;
+    margin: 24px;
+    max-width: 820px;
+  }
+  h1 { font-size: 24px; margin: 0 0 16px; }
+  label { display: block; font-weight: bold; margin-bottom: 4px; }
+  input[type="text"], input[type="number"] {
+    font-size: 14px;
+    padding: 6px;
+    box-sizing: border-box;
+  }
+  #customer { width: 100%; margin-bottom: 20px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border-bottom: 1px solid #ddd; padding: 6px; text-align: left; }
+  th { font-size: 13px; }
+  td.num, th.num { text-align: right; }
+  .desc { width: 100%; box-sizing: border-box; }
+  .qty, .price { width: 90px; text-align: right; }
+  .amount { white-space: nowrap; }
+  .remove { cursor: pointer; }
+  .controls { margin: 12px 0; }
+  .total {
+    text-align: right;
+    font-size: 18px;
+    font-weight: bold;
+    margin: 16px 0;
+  }
+  button { font-size: 14px; padding: 6px 12px; cursor: pointer; }
+
+  /* Print view: hidden on screen, shown only when printing */
+  #print-view { display: none; }
+
+  @media print {
+    body { margin: 0; max-width: none; }
+    .form-part { display: none !important; }
+    #print-view { display: block; }
+    #print-view h1 { margin-top: 0; }
+    #print-view table td, #print-view table th { border-bottom: 1px solid #999; }
+  }
+</style>
+</head>
+<body>
+
+<div class="form-part">
+  <h1>Invoice</h1>
+
+  <label for="customer">Customer name</label>
+  <input type="text" id="customer" placeholder="Customer name">
+
+  <table>
+    <thead>
+      <tr>
+        <th>Description</th>
+        <th class="num">Quantity</th>
+        <th class="num">Unit price</th>
+        <th class="num">Amount</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody id="items"></tbody>
+  </table>
+
+  <div class="controls">
+    <button type="button" id="add-item">Add item</button>
+  </div>
+
+  <div class="total">Total: <span id="total">0.00</span></div>
+
+  <div class="controls">
+    <button type="button" id="print-btn">Print</button>
+  </div>
+</div>
+
+<div id="print-view">
+  <h1>Invoice</h1>
+  <p><strong>Customer:</strong> <span id="print-customer"></span></p>
+  <table>
+    <thead>
+      <tr>
+        <th>Description</th>
+        <th class="num">Quantity</th>
+        <th class="num">Unit price</th>
+        <th class="num">Amount</th>
+      </tr>
+    </thead>
+    <tbody id="print-items"></tbody>
+  </table>
+  <div class="total">Total: <span id="print-total"></span></div>
+</div>
+
+<script>
+  var itemsBody = document.getElementById('items');
+  var totalEl = document.getElementById('total');
+
+  function toNumber(value) {
+    var n = parseFloat(value);
+    return isNaN(n) ? 0 : n;
+  }
+
+  function formatMoney(n) {
+    return n.toFixed(2);
+  }
+
+  function addRow() {
+    var tr = document.createElement('tr');
+
+    var tdDesc = document.createElement('td');
+    var desc = document.createElement('input');
+    desc.type = 'text';
+    desc.className = 'desc';
+    desc.placeholder = 'Item description';
+    tdDesc.appendChild(desc);
+
+    var tdQty = document.createElement('td');
+    var qty = document.createElement('input');
+    qty.type = 'number';
+    qty.className = 'qty';
+    qty.min = '0';
+    qty.step = 'any';
+    qty.value = '1';
+    tdQty.appendChild(qty);
+
+    var tdPrice = document.createElement('td');
+    var price = document.createElement('input');
+    price.type = 'number';
+    price.className = 'price';
+    price.min = '0';
+    price.step = '0.01';
+    price.value = '0';
+    tdPrice.appendChild(price);
+
+    var tdAmount = document.createElement('td');
+    tdAmount.className = 'num amount';
+    tdAmount.textContent = '0.00';
+
+    var tdRemove = document.createElement('td');
+    var remove = document.createElement('button');
+    remove.type = 'button';
+    remove.className = 'remove';
+    remove.textContent = 'Remove';
+    tdRemove.appendChild(remove);
+
+    tr.appendChild(tdDesc);
+    tr.appendChild(tdQty);
+    tr.appendChild(tdPrice);
+    tr.appendChild(tdAmount);
+    tr.appendChild(tdRemove);
+    itemsBody.appendChild(tr);
+
+    updateTotal();
+  }
+
+  function updateTotal() {
+    var rows = itemsBody.querySelectorAll('tr');
+    var total = 0;
+    for (var i = 0; i < rows.length; i++) {
+      var qty = toNumber(rows[i].querySelector('.qty').value);
+      var price = toNumber(rows[i].querySelector('.price').value);
+      var amount = qty * price;
+      rows[i].querySelector('.amount').textContent = formatMoney(amount);
+      total += amount;
+    }
+    totalEl.textContent = formatMoney(total);
+  }
+
+  function buildPrintView() {
+    document.getElementById('print-customer').textContent =
+      document.getElementById('customer').value;
+
+    var body = document.getElementById('print-items');
+    body.innerHTML = '';
+    var total = 0;
+    var rows = itemsBody.querySelectorAll('tr');
+    for (var i = 0; i < rows.length; i++) {
+      var description = rows[i].querySelector('.desc').value;
+      var qty = toNumber(rows[i].querySelector('.qty').value);
+      var price = toNumber(rows[i].querySelector('.price').value);
+      var amount = qty * price;
+      total += amount;
+
+      var tr = document.createElement('tr');
+      appendCell(tr, description, '');
+      appendCell(tr, String(qty), 'num');
+      appendCell(tr, formatMoney(price), 'num');
+      appendCell(tr, formatMoney(amount), 'num');
+      body.appendChild(tr);
+    }
+    document.getElementById('print-total').textContent = formatMoney(total);
+  }
+
+  function appendCell(tr, text, className) {
+    var td = document.createElement('td');
+    td.textContent = text;
+    if (className) td.className = className;
+    tr.appendChild(td);
+  }
+
+  document.getElementById('add-item').addEventListener('click', addRow);
+
+  itemsBody.addEventListener('input', updateTotal);
+
+  itemsBody.addEventListener('click', function (event) {
+    if (event.target.classList.contains('remove')) {
+      event.target.closest('tr').remove();
+      updateTotal();
+    }
+  });
+
+  document.getElementById('print-btn').addEventListener('click', function () {
+    buildPrintView();
+    window.print();
+  });
+
+  window.addEventListener('beforeprint', buildPrintView);
+
+  addRow();
+</script>
+</body>
+</html>
