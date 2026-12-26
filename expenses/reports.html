@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expense reports</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    h2 {
+      font-size: 1.2rem;
+      margin: 24px 0 8px;
+    }
+
+    .chart {
+      background: #fff;
+      border: 1px solid #e0e0e5;
+      border-radius: 8px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 140px 1fr 90px;
+      gap: 8px;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+
+    .bar-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .bar-track {
+      background: #eee;
+      border-radius: 4px;
+      height: 16px;
+      overflow: hidden;
+    }
+
+    .bar {
+      background: #0a63d8;
+      height: 100%;
+    }
+
+    .bar-value {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .report-actions {
+      margin: 24px 0 0;
+    }
+
+    @media (max-width: 600px) {
+      .bar-row {
+        grid-template-columns: 90px 1fr 70px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <p><a href="index.html">&larr; Back to expenses</a></p>
+    <h1>Reports</h1>
+
+    <p class="total">Total: <strong id="total">0.00</strong></p>
+
+    <div id="report-body">
+      <h2>By month</h2>
+      <div id="month-chart" class="chart"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Month</th>
+            <th class="num">Total</th>
+          </tr>
+        </thead>
+        <tbody id="month-rows"></tbody>
+      </table>
+
+      <h2>By category</h2>
+      <div id="category-chart" class="chart"></div>
+      <table>
+        <thead>
+          <tr>
+            <th>Category</th>
+            <th class="num">Total</th>
+          </tr>
+        </thead>
+        <tbody id="category-rows"></tbody>
+      </table>
+
+      <p class="report-actions">
+        <button type="button" id="csv-btn">Download CSV</button>
+      </p>
+    </div>
+    <p id="empty" class="empty" hidden>No expenses yet.</p>
+  </main>
+  <script src="reports.js"></script>
+</body>
+</html>
